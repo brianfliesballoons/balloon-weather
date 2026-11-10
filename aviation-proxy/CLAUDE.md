@@ -14,7 +14,7 @@ A ~120-line Cloudflare Worker that does one thing: put an `Access-Control-Allow-
 
 **Live:** `https://aviation-proxy.brianfliesballoons.workers.dev`
 **Account:** Brian's Cloudflare account (free tier).
-**Routes:** `/taf?ids=` · `/airsigmet` · `/gairmet` · `/pirep?id=&distance=` · `/tfr` · `/tfrdetail?id=` · `/health`
+**Routes:** `/om?…` (Open-Meteo forecast fallback, v5 2026-11-10) · `/taf?ids=` · `/airsigmet` · `/gairmet` · `/pirep?id=&distance=` · `/tfr` · `/tfrdetail?id=` · `/health`
 
 Two upstreams now: `aviationweather.gov` (the first four) and `tfr.faa.gov` (the TFR pair) — **both** ship without CORS. A route may declare its own `url()`, and `/tfrdetail` also declares a `parse()`.
 
@@ -41,6 +41,8 @@ Two upstreams now: `aviationweather.gov` (the first four) and `tfr.faa.gov` (the
 ## Conventions specific to this project
 
 - **Never make this a general proxy.** Only the four declared upstream paths are reachable, and only each route's declared query params are forwarded (rebuilt from an allowlist, never passed through wholesale, and charset-validated). This is what stops it being used to launder arbitrary traffic through Brian's account. Adding a route means adding it to `ROUTES` deliberately.
+- **`/om` is a fallback, not the main path (v5, 2026-11-10).** The widget calls Open-Meteo directly and comes here only when that fails (a phone on 5G shares its carrier's IP and can hit Open-Meteo's per-IP free limits). Fixed upstream `api.open-meteo.com/v1/forecast`, only the 11 params the widget sends, its own wider charset (timezone has `/`, the hourly list is long), cached 600 s. Don't point the widget at it first: that would put every user's traffic on one Cloudflare address.
+- **Deploy auth:** wrangler's stored login refreshes itself; if `deploy` says "non-interactive… CLOUDFLARE_API_TOKEN", check its log for "Failed to fetch auth token: 500" — that was Cloudflare's token server, and a plain retry worked (2026-11-10).
 - **Keep the retry.** `aviationweather.gov` intermittently returns 502 to Cloudflare's egress IPs while the identical URL succeeds from a residential connection — reproduced consistently on `/pirep` at first deploy. One retry cleared it. This is an upstream quirk, not a bug here.
 - **Keep the 120 s cache.** It's a government host and the widget fans out on every page load.
 - **204 is normalised to `[]`.** "Valid request, nothing active" must reach the caller as an empty list, never as an error — the widget distinguishes *no advisories* from *couldn't load*, and that distinction is the whole safety point.

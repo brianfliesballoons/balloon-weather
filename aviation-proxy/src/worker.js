@@ -14,12 +14,24 @@
  * arbitrary traffic through the account.
  */
 
-const VERSION = "4";
+const VERSION = "5";
 const UPSTREAM = "https://aviationweather.gov/api/data";
 
 // route -> { params we forward, and where it actually goes }.
 // Anything not listed here is rejected before a subrequest is made.
 const ROUTES = {
+  // ── Open-Meteo forecast, as a FALLBACK only (v5, 2026-11-10). Open-Meteo's free
+  // limits are per public IP, and a phone on cellular shares its carrier's IP with
+  // many strangers, so the direct call can be refused while the API is fine. The
+  // widget tries direct first and comes here only when that fails. Fixed host and
+  // path; only the params the widget sends; cached 10 min at the edge.
+  om: {
+    params: ["latitude", "longitude", "hourly", "daily", "models", "wind_speed_unit",
+             "temperature_unit", "timezone", "forecast_days", "start_date", "end_date"],
+    url: (p) => `https://api.open-meteo.com/v1/forecast?${p.toString()}`,
+    charset: /^[A-Za-z0-9_,.\-\/+ ]{1,2500}$/,
+    cache: 600,
+  },
   taf: { params: ["ids"] },
   airsigmet: { params: [] },
   gairmet: { params: ["type"] },
@@ -120,7 +132,7 @@ export default {
     for (const key of spec.params) {
       const v = url.searchParams.get(key);
       // Conservative charset: station lists, numbers, simple words.
-      if (v && /^[A-Za-z0-9_,.\- ]{1,300}$/.test(v)) out.set(key, v);
+      if (v && (spec.charset || /^[A-Za-z0-9_,.\- ]{1,300}$/).test(v)) out.set(key, v);
     }
 
     let target;
@@ -145,7 +157,7 @@ export default {
             "User-Agent": "balloon-weather-widget (+https://brianfliesballoons.github.io/balloon-weather/)",
             "Accept": "application/json",
           },
-          cf: { cacheTtl: CACHE_SECONDS, cacheEverything: true },
+          cf: { cacheTtl: spec.cache || CACHE_SECONDS, cacheEverything: true },
         });
         if (upstream.ok || upstream.status === 204) break;
         lastErr = `upstream ${upstream.status}`;

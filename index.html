@@ -766,6 +766,9 @@ body::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none
 .cus-open{display:block;margin:6px auto 0;height:44px;padding:0 18px;border-radius:14px;border:1px solid var(--glass-bdr);background:var(--glass);color:var(--blue);font:600 14px var(--sans);cursor:pointer}
 .sec-off{display:none!important}
 .atog{background:rgba(255,255,255,.06);border:1px solid var(--glass-bdr);color:var(--tx);border-radius:12px;font:600 12px var(--sans);cursor:pointer}
+/* v4.22.2: the Micro Winds card sizes to its content on a phone, so an error message stretched into
+   one long line and only its tail ("↻ Refresh to retry.") showed. Keep it wrapped inside the card. */
+.winds-micro .err{max-width:230px;white-space:normal;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -1618,7 +1621,19 @@ function omQuota(short){const w=_om429Why;
 // 20 s timeout (not the 8 s default): each station fetch is ~64 KB and 12 run in parallel —
 // on a slow cellular/weak-WiFi link the 8 s cutoff was killing most of them (2026-08-06,
 // 3 AM field report: 3 of 11 stations loaded, home among the dead → blank Micro Winds)
-async function fetchOM(a,b,lite){const r=await fetchT(omUrl(a,b,lite),{},20000);if(!r.ok){if(r.status===429){_om429=true;try{const j=await r.json();if(j&&j.reason)_om429Why=String(j.reason)}catch(e){}}throw new Error('Open-Meteo '+r.status)}return r.json()}
+// v4.22.2 (2026-11-10): when the direct call fails, try once through Brian's own Worker
+// (aviation-proxy /om, cached 10 min). Open-Meteo's free limits are per PUBLIC IP, and a phone on
+// 5G shares its carrier's IP with strangers, so the phone can be refused while the API is fine:
+// every forecast call died on Brian's phone (blank Micro Winds + "No wind data available") while
+// the Mac loaded the same page normally. The proxy asks from Cloudflare's address instead.
+const OM_PROXY='https://aviation-proxy.brianfliesballoons.workers.dev/om';
+let _omViaProxy=0;
+async function fetchOM(a,b,lite){
+  const url=omUrl(a,b,lite);let r=null,err=null;
+  try{r=await fetchT(url,{},20000);if(r.ok)return r.json()}catch(e){err=e}
+  try{const pr=await omFetch(OM_PROXY+url.slice(url.indexOf('?')),{},25000);if(pr.ok){_omViaProxy++;return pr.json()}}catch(e){console.warn('OM proxy',e)}
+  if(r&&r.status===429){_om429=true;try{const j=await r.json();if(j&&j.reason)_om429Why=String(j.reason)}catch(e){}}
+  throw err||new Error('Open-Meteo '+(r?r.status:'?'))}
 // v4.21.4: asks for a DATE. It used to ask for no date, so the Sun & Twilight row showed today's times
 // whatever day was picked — and a day picked across a DST change was an hour off.
 async function fetchSunTimes(ds){
