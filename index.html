@@ -1631,7 +1631,10 @@ let _omViaProxy=0;
 async function fetchOM(a,b,lite){
   const url=omUrl(a,b,lite);let r=null,err=null;
   try{r=await fetchT(url,{},20000);if(r.ok)return r.json()}catch(e){err=e}
-  try{const pr=await omFetch(OM_PROXY+url.slice(url.indexOf('?')),{},25000);if(pr.ok){_omViaProxy++;return pr.json()}}catch(e){console.warn('OM proxy',e)}
+  // v4.22.4 (2026-11-16): 45 s, not 25. The proxy's uncached /om answers stalled at ~40 s for stretches of
+  // that morning (measured 40.2-40.6 s, every time, while direct took 0.1 s from the Mac), so a phone whose
+  // direct call was refused gave up on the backup 15 s before the data arrived. The answer is then edge-cached.
+  try{const pr=await omFetch(OM_PROXY+url.slice(url.indexOf('?')),{},45000);if(pr.ok){_omViaProxy++;return pr.json()}}catch(e){console.warn('OM proxy',e)}
   if(r&&r.status===429){_om429=true;try{const j=await r.json();if(j&&j.reason)_om429Why=String(j.reason)}catch(e){}}
   throw err||new Error('Open-Meteo '+(r?r.status:'?'))}
 // v4.21.4: asks for a DATE. It used to ask for no date, so the Sun & Twilight row showed today's times
@@ -4467,7 +4470,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 // longer, so a fix could be live and still not on Brian's phone (2026-11-02, twice in a row). On load
 // and whenever the app comes back to the front, ask for the page uncached; if its BUILD differs,
 // reload once onto a fresh address. The build also shows next to "Updated", so the version is visible.
-const BUILD='v4.22.3';
+const BUILD='v4.22.4';
 // v4.22.0: apply the saved section layout (Customize sections) before the first paint settles
 try{applyLayout()}catch(e){console.warn('layout',e)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCus()});
