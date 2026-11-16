@@ -4415,7 +4415,10 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(saved){const s=JSON.parse(saved);
       if(s.lat&&s.lon){
         C.lat=s.lat;C.lon=s.lon;C.elev=s.elev||0;C.name=s.name||'Unknown';C.locName=s.locName||s.name||'Unknown';
-        C.timezone=s.timezone||Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Los_Angeles'; // v4.21.4c: was New York, which put a zip-code location's sunrise 3 h offC.nwsOffice=s.nwsOffice||'';C.gridUrl=s.gridUrl||'';C.state=s.state||'';
+        C.timezone=s.timezone||Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Los_Angeles'; // v4.21.4c: was New York, which put a zip-code location's sunrise 3 h off
+        // v4.22.3: these three sat on the end of the comment above from v4.21.4c to v4.22.2, so a saved
+        // location never got its own NWS office or forecast grid back (they stayed Temecula's).
+        C.nwsOffice=s.nwsOffice||'';C.gridUrl=s.gridUrl||'';C.state=s.state||'';
         C.metarStns=s.metarStns||C.metarStns;
         locSource='localStorage ('+C.name+')';
         // Only load saved stations if config version matches — otherwise use fresh defaults
@@ -4464,7 +4467,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 // longer, so a fix could be live and still not on Brian's phone (2026-11-02, twice in a row). On load
 // and whenever the app comes back to the front, ask for the page uncached; if its BUILD differs,
 // reload once onto a fresh address. The build also shows next to "Updated", so the version is visible.
-const BUILD='v4.22.1';
+const BUILD='v4.22.3';
 // v4.22.0: apply the saved section layout (Customize sections) before the first paint settles
 try{applyLayout()}catch(e){console.warn('layout',e)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCus()});
