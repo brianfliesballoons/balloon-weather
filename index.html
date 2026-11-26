@@ -2012,6 +2012,12 @@ function rMicroProfile(allData){
   const h=homeD.hourly,ci=getIdx(h.time);
   tl.textContent=isToday()?fT(h.time[ci]):fmtDate(getDateForOffset(selectedOffset))+' 6AM';
   // Build wind data for 0-2000 AGL
+  // v4.22.5 (2026-11-26): AGL is measured from the ground the forecast model stands on for the home
+  // station (h._elev, from this response's own `elevation`), not C.elev. A failed elevation lookup at
+  // Set Location saves C.elev as 0 or blank, which turned every row into MSL: at Hemet (~1,500 ft)
+  // rows 100'–1500' asked for wind underground and showed "—" (Brian's report, 2026-11-26). C.elev is
+  // only the fallback now. Winds Aloft is left on C.elev on purpose (Brian: fine there as MSL).
+  const gE=h._elev??C.elev??0;
   const rows=[];
   for(let ag=0;ag<=2000;ag+=100){
     let w;
@@ -2019,9 +2025,9 @@ function rMicroProfile(allData){
       const s=h.wind_speed_10m?.[ci],d=h.wind_direction_10m?.[ci];
       w=(s!=null&&d!=null)?{spd:s,dir:d}:null;
     }else{
-      w=interpAt(h,ci,ag+C.elev);
+      w=interpAt(h,ci,ag+gE);
     }
-    rows.push({agl:ag,msl:ag+C.elev,wind:w});
+    rows.push({agl:ag,msl:Math.round(ag+gE),wind:w});
   }
   // Find max speed for arrow scaling
   let maxSpd=10;
@@ -4405,7 +4411,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(location.pathname.includes('/preview/')){
     const pb=document.createElement('div');
     pb.className='pvw-bar';
-    pb.innerHTML='🧪 <b>PREVIEW BUILD</b> — v4.21.2 header fix (↻ Refresh wraps instead of going off-screen). This is not the live dashboard. <a href="../">Open the live one ↗</a>';
+    pb.innerHTML='🧪 <b>PREVIEW BUILD</b> — v4.22.5: Micro Winds measured from the ground (AGL), not sea level. This is not the live dashboard. <a href="../">Open the live one ↗</a>';
     document.body.insertBefore(pb,document.body.firstChild);
   }
   // Load saved location from localStorage.
@@ -4470,7 +4476,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 // longer, so a fix could be live and still not on Brian's phone (2026-11-02, twice in a row). On load
 // and whenever the app comes back to the front, ask for the page uncached; if its BUILD differs,
 // reload once onto a fresh address. The build also shows next to "Updated", so the version is visible.
-const BUILD='v4.22.4';
+const BUILD='v4.22.5';
 // v4.22.0: apply the saved section layout (Customize sections) before the first paint settles
 try{applyLayout()}catch(e){console.warn('layout',e)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCus()});
