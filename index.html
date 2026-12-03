@@ -80,7 +80,7 @@ body.embed .hd{padding:8px 12px}
 .btn.ghost{color:var(--tx2);border-color:var(--line)}
 .btn.pri{background:var(--blue);border-color:transparent;color:#06121c;font-weight:700}
 .btn.amber{color:var(--mod);border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.10)}
-.btn.wide{width:100%}
+.btn.wide{width:100%;white-space:normal}
 .btn[disabled]{opacity:1;color:var(--tx3);background:var(--tile);border:1px dashed var(--line2)}
 
 /* ---------- notices above the picker ---------- */
@@ -104,7 +104,7 @@ body.embed .hd{padding:8px 12px}
 .tpw.stuck .tp .tp-day{min-height:var(--t)}
 .tp-title{display:none;font:700 17px/1.2 var(--sans);white-space:nowrap}
 .tp-acts{display:flex;flex-wrap:wrap;gap:4px;flex:1;min-width:0}
-.chip{min-height:var(--t);flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 7px;border-radius:12px;border:1px solid var(--line2);background:var(--tile);font:600 14px/1 var(--sans);color:var(--tx);white-space:nowrap}
+.chip{min-height:var(--t);flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 4px;border-radius:12px;border:1px solid var(--line2);background:var(--tile);font:600 14px/1 var(--sans);color:var(--tx);white-space:nowrap}
 .chip.live{color:var(--calm);border-color:rgba(52,211,153,.5)}
 .chip.live.active{background:rgba(52,211,153,.20)}
 .chip.live i{width:9px;height:9px;border-radius:50%;background:currentColor}
@@ -189,7 +189,7 @@ body.embed .hd{padding:8px 12px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:14px}
 .tile{min-width:0;background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:7px 10px 8px}
 .tile-l{font:500 15px/1.25 var(--sans);color:var(--tx3)}
-.tile-l b{font-weight:700}
+.tile-l b{font-weight:700;white-space:nowrap}
 .tile-v{font:600 25px/1.1 var(--num);margin-top:2px}
 .tile-v small{font:500 16px/1 var(--num);color:var(--tx2);margin-left:1px}
 .tile-s{font:500 15px/1.25 var(--sans);color:var(--tx2);margin-top:2px}
@@ -218,7 +218,7 @@ body.embed .hd{padding:8px 12px}
 .sg .home b,.sg .hm{color:var(--blue)}
 .sg th:first-child{position:sticky;left:0;z-index:1;min-width:84px;text-align:left;padding-left:2px;background:#15141f;font:500 14px/1.1 var(--sans);color:var(--tx3)}
 .sg tbody tr:nth-child(odd) td{background:rgba(255,255,255,.035)}
-.sg small{font:500 13px/1 var(--num);color:var(--tx3)}
+.sg small{font:600 16px/1 var(--num);color:var(--tx3)}
 .hint{text-align:center;font-size:13px;color:var(--tx3);padding-top:6px}
 
 /* ---------- winds: Micro Winds + Winds Aloft, one swipe band (format unchanged) ---------- */
@@ -557,9 +557,9 @@ select.tin option{background:var(--pin);color:var(--tx)}
 .lmap-wrap{position:relative;height:300px;margin-top:10px;border-radius:14px;overflow:hidden;border:1px solid var(--line2);background:#101b2d}
 #lmap{position:absolute;inset:0}
 .lmap-hint{position:absolute;left:62px;top:10px;z-index:500;padding:6px 10px;border-radius:9px;background:rgba(8,7,15,.82);font:600 14px/1.2 var(--sans);pointer-events:none}
-.lmap-wrap .leaflet-control-zoom.leaflet-bar a{width:44px;height:44px;line-height:44px;font-size:22px;color:#0b0a16}
-.lmap-wrap .leaflet-control-attribution{font-size:12px;background:rgba(8,7,15,.82);color:var(--tx2)}
-.lmap-wrap .leaflet-control-attribution a{color:var(--blue)}
+#lmap .leaflet-bar a{width:44px;height:44px;line-height:44px;font-size:22px;color:#0b0a16}
+#lmap .leaflet-control-attribution{font-size:12px;background:rgba(8,7,15,.82);color:var(--tx2)}
+#lmap .leaflet-control-attribution a{color:var(--blue)}
 .lmap-num{width:28px;height:28px;border-radius:14px;background:#eef2f7;color:#0b0a16;border:2px solid #0b0a16;font:700 14px var(--sans);display:flex;align-items:center;justify-content:center}
 .lmap-cur{width:16px;height:16px;border-radius:8px;background:var(--blue);border:3px solid #0b0a16;box-shadow:0 0 0 3px rgba(142,197,255,.35)}
 .lmap-pin{width:26px;height:32px}
@@ -617,6 +617,8 @@ select.tin option{background:var(--pin);color:var(--tx)}
 @container bw (max-width: 260px){
   .sf-hero{grid-template-columns:minmax(0,1fr)}
   .gr{flex-wrap:wrap}
+  .tp-sel{flex-wrap:wrap}
+  .tp-sel > span{min-width:0}
   .gr-d{flex-basis:60%}
   .ch .btn.sm{grid-column:1 / -1;grid-row:2;justify-self:start}
   .acc .ws .tile{padding:8px 5px}
@@ -4361,7 +4363,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(location.pathname.includes('/preview/')){
     const pb=document.createElement('div');
     pb.className='pvw';
-    pb.innerHTML=ic('warn','s')+' <b>PREVIEW BUILD</b> — v4.23.0: easier to read, same data and controls. This is not the live dashboard. <a href="../">Open the live one '+ic('ext','s')+'</a>';
+    pb.innerHTML=ic('warn','s')+' <b>PREVIEW BUILD</b> — v4.23.1: easier to read, same data and controls. This is not the live dashboard. <a href="../">Open the live one '+ic('ext','s')+'</a>';
     document.body.insertBefore(pb,document.body.firstChild);
   }
   // Load saved location from localStorage.
@@ -4426,7 +4428,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 // longer, so a fix could be live and still not on Brian's phone (2026-11-02, twice in a row). On load
 // and whenever the app comes back to the front, ask for the page uncached; if its BUILD differs,
 // reload once onto a fresh address. The build also shows next to "Updated", so the version is visible.
-const BUILD='v4.23.0';
+const BUILD='v4.23.1';
 // v4.22.0: apply the saved section layout (Customize sections) before the first paint settles
 try{applyLayout()}catch(e){console.warn('layout',e)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCus()});
